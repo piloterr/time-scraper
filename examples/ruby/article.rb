@@ -5,7 +5,7 @@ require "net/http"
 require "uri"
 
 uri = URI("https://api.piloterr.com/v2/time/article")
-uri.query = URI.encode_www_form('query' => 'https://time.com/article/2026/12/06/chuck-schumer-to-retire-in-2028-after-nearly-five-decades-in-congress/')
+uri.query = URI.encode_www_form('query' => 'https://time.com/article/2026/12/18/climate-trends-to-watch-2027/')
 
 request = Net::HTTP::Get.new(uri)
 request["x-api-key"] = ENV.fetch("PILOTERR_API_KEY")

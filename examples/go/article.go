@@ -15,7 +15,7 @@ import (
 
 func main() {
 	params := url.Values{}
-	params.Set("query", "https://time.com/article/2026/12/06/chuck-schumer-to-retire-in-2028-after-nearly-five-decades-in-congress/")
+	params.Set("query", "https://time.com/article/2026/12/18/climate-trends-to-watch-2027/")
 
 	req, _ := http.NewRequest("GET", "https://api.piloterr.com/v2/time/article?"+params.Encode(), nil)
 	req.Header.Set("x-api-key", os.Getenv("PILOTERR_API_KEY"))

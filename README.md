@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Time Scraper API by Piloterr – scrape Time data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=time-scraper"><img src="images/banner.png" alt="Time Scraper API by Piloterr – scrape Time data as JSON" width="100%"></a>
 </p>
 
 # Time Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=time-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Time Scraper API** lets you extract public data from Time as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Time Article API** — Read one Time story: headline, byline, timestamps, and paragraphs.
-- **Time Search API** — List Time stories from the front page or a keyword.
+- **Time Article API** — Read one Time story from its URL: headline, summary, byline, dates, section, lead picture and the body text, paragraph by paragraph.
+- **Time Search API** — List Time stories from the front page or another time.com page, filter headlines by words and get each title and URL, 20 per page.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Time Article API](#time-article-api) | `/v2/time/article` | 100 | Read one Time story |
-| [Time Search API](#time-search-api) | `/v2/time/search` | 100 | List Time stories from the front page or a keyword. |
+| [Time Article API](#time-article-api) | `/v2/time/article` | 100 | Read one Time story from its URL |
+| [Time Search API](#time-search-api) | `/v2/time/search` | 100 | List Time stories from the front page or another time.com page, filter headlines by words and get each title and URL, 20 per page. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=time-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Time Article API
 
-Read one Time story: headline, byline, timestamps, and paragraphs.
+Read one Time story from its URL: headline, summary, byline, dates, section, lead picture and the body text, paragraph by paragraph.
 
 `GET | POST https://api.piloterr.com/v2/time/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Time story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Time article URL. |
+| `query` | string | ✅ | URL of a story on time.com, or its path. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/time/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://time.com/article/2026/12/06/chuck-schumer-to-retire-in-2028-after-nearly-five-decades-in-congress/",
+        "query": "https://time.com/article/2026/12/18/climate-trends-to-watch-2027/",
     },
     timeout=120,
 )
@@ -88,12 +88,13 @@ type TimeArticle = {
   section?: string;
   image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
   description?: string;
   published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://time.com/article/2026/12/06/chuck-schumer-to-retire-in-2028-after-nearly-five-decades-in-congress/",
+  "query": "https://time.com/article/2026/12/18/climate-trends-to-watch-2027/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/time/article?${params}`, {
@@ -114,7 +115,7 @@ POST https://api.piloterr.com/v2/time/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://time.com/article/2026/12/06/chuck-schumer-to-retire-in-2028-after-nearly-five-decades-in-congress/"}
+{"query": "https://time.com/article/2026/12/18/climate-trends-to-watch-2027/"}
 ```
 </details>
 
@@ -124,19 +125,20 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://time.com/article/2026/12/06/chuck-schumer-to-retire-in-2028-after-nearly-five-decades-in-congress/",
-  "title": "Chuck Schumer to Retire in 2028 After Nearly Five Decades in Congress",
+  "url": "https://time.com/article/2026/12/18/climate-trends-to-watch-2027/",
+  "title": "Six Big Climate Questions To Watch for in 2027",
   "authors": [
     "example"
   ],
-  "section": "Politics",
-  "image_url": "https://static.time.com/v3/assets/bltea6093859af6183b/blt90214dea29fe5c94/6b157bdfffd002be156cbdf8/GettyImages-2307260420.jpg?branch=prod…",
+  "section": "Climate",
+  "image_url": "https://static.time.com/v3/assets/bltea6093859af6183b/bltfc4f6d3a1076d88b/6b258e5ee3634435eb70aa68/North_Carolina_drought_climate_change.…",
   "paragraphs": [
-    "Follow this section to personalize your feed and get instant alerts.",
-    "Update your preferences in Account Settings"
+    "Even as climate has faded from the front page, this has been a wild year to follow the growing climate and energy ecosystem. As I wrote i…",
+    "Next year may be just as crazy. I often use the final work days of the year to think through what trends to keep an eye on over the next …"
   ],
-  "description": "The New York Democrat will spend his final two years as Senate majority leader following calls for generational change in his party.",
-  "published_at": "2026-12-06T14:12:06.000Z"
+  "updated_at": "2026-12-18T20:04:34.240Z",
+  "description": "Six big questions to keep an eye on",
+  "published_at": "2026-12-18T20:04:33.348Z"
 }
 ```
 
@@ -144,18 +146,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `section` | string |  |
-| `image_url` | string |  |
-| `paragraphs` | string[] |  |
-| `description` | string |  |
-| `published_at` | string |  |
+| `url` | string | URL of the story that was read. |
+| `title` | string | Headline of the story. |
+| `authors` | string[] | Names in the byline. |
+| `section` | string | Section of the site, such as Climate. |
+| `image_url` | string | URL of the lead picture. |
+| `paragraphs` | string[] | Text of the story, one string per paragraph or bullet. |
+| `updated_at` | string | Date and time of the last change. |
+| `description` | string | Summary published with the story. |
+| `published_at` | string | Publication date and time. |
 
 ## Time Search API
 
-List Time stories from the front page or a keyword.
+List Time stories from the front page or another time.com page, filter headlines by words and get each title and URL, 20 per page.
 
 `GET | POST https://api.piloterr.com/v2/time/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -163,8 +166,8 @@ List Time stories from the front page or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a Time URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Words that must appear in a front page headline, or a time.com page URL. Empty reads the front page. |
+| `page` | number | — | Page number, starting at 1. A page holds up to 20 stories. |
 
 ### Python example
 
@@ -177,7 +180,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/time/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://time.com",
+        "query": "climate",
     },
     timeout=120,
 )
@@ -194,7 +197,6 @@ type TimeSearch = {
   results?: {
     url?: string;
     title?: string;
-    image_url?: string;
   }[];
   pagination?: {
     next?: unknown;
@@ -206,7 +208,7 @@ type TimeSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://time.com",
+  "query": "climate",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/time/search?${params}`, {
@@ -227,7 +229,7 @@ POST https://api.piloterr.com/v2/time/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://time.com"}
+{"query": "climate"}
 ```
 </details>
 
@@ -239,9 +241,12 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://time.com/article/2026/12/06/chuck-schumer-to-retire-in-2028-after-nearly-five-decades-in-congress/",
-      "title": "Chuck Schumer to Retire in 2028 After Nearly Five Decades in Congress",
-      "image_url": "https://static.time.com/v3/assets/bltea6093859af6183b/blt90214dea29fe5c94/6b157bdfffd002be156cbdf8/GettyImages-2307260420.jpg?branch=prod…"
+      "url": "https://time.com/article/2026/12/26/cuba-warns-against-u-s-invasion-as-trump-weighs-military-action/",
+      "title": "Trump Announces U.S. Strike on Cuba"
+    },
+    {
+      "url": "https://time.com/article/2026/12/27/trump-says-americans-are-more-prosperous-than-ever-what-do-the-numbers-show-/",
+      "title": "Trump Says Americans Are More Prosperous Than Ever. What Do the Numbers Show?"
     }
   ],
   "pagination": {
@@ -258,11 +263,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Stories: title, url and, when the page links one to the headline, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `results[].image_url` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (stories returned), total_results, total_pages and next (null for Time). |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -296,7 +300,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Time plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Time plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=time-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -312,11 +316,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/time/article` **100**, `/v2/time/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/time/article` **100**, `/v2/time/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=time-scraper) for plans.
 
 ### What data does the Time API return?
 
-Each endpoint returns structured JSON: **Time Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **Time Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
+Each endpoint returns structured JSON: **Time Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **Time Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate Time results?
 
@@ -355,20 +359,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=time-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=time-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=time-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=time-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Time is a trademark of its respective owner. This repository is not affiliated with or endorsed by Time. Examples are released under the MIT license.</sub>

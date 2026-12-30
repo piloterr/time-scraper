@@ -10,7 +10,7 @@ using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
 http.DefaultRequestHeaders.Add("x-api-key", apiKey);
 
 var query =
-    "query=" + Uri.EscapeDataString("https://time.com/article/2026/12/06/chuck-schumer-to-retire-in-2028-after-nearly-five-decades-in-congress/");
+    "query=" + Uri.EscapeDataString("https://time.com/article/2026/12/18/climate-trends-to-watch-2027/");
 
 var response = await http.GetAsync("https://api.piloterr.com/v2/time/article?" + query);
 var body = await response.Content.ReadAsStringAsync();
